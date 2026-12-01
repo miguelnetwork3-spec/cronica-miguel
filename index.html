@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Crónica Miguel">
+<meta name="theme-color" content="#0b0a09">
+<title>Crónica Miguel</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sober and epic — a hero's ledger kept by candlelight, not a toy.
+   IDEA: an old campaign journal in a dark-fantasy CRPG: stone panels with iron corners, wax-red seals, brass ink.
+   PICTURE: the current-quest card: the day's creature inside a red seal medallion, with a blood-red HP bar.
+   COLOUR and TYPE: near-black ground, warm bone text, one blood-red accent, faded brass for times; Cinzel for labels, Alegreya Sans for reading.
+   LAYOUT: one phone column; crest header, message, day strip, boss seal, timeline; fixed tab bar. */
+:root{color-scheme:dark;--bg:#0b0a09;--bg2:#141210;--box:#151311;--box2:#1b1815;--ink:#ece4d4;--line:#2f2924;--line2:#463c34;--muted:#9a8f82;--red:#b3302a;--red2:#d4493e;--redbg:#2a1210;--gold:#c8a565;--txt:#ece4d4;--serif:"Cinzel",Georgia,serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--txt)}
+body{font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(92px + env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .9 0 0 0 0 .8 0 0 0 .04 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(760px 380px at 50% -140px,#3d1310 0,#1c0c0b 45%,transparent 78%),var(--bg);background-attachment:fixed}
+.px{font-family:var(--serif);font-weight:700;letter-spacing:.05em;line-height:1.3}
+main{max-width:640px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 14px 0}
+header.top{display:flex;align-items:center;gap:12px;margin:4px 2px 18px;padding-bottom:14px;position:relative}
+header.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--line2) 15%,var(--red) 50%,var(--line2) 85%,transparent)}
+header.top .crest{width:40px;height:44px;flex:none;filter:drop-shadow(0 4px 10px #b3302a55)}
+header.top .ttl{flex:1}
+header.top h1{font-family:var(--serif);font-size:23px;font-weight:900;margin:0;color:var(--ink);letter-spacing:.03em;line-height:1.1}
+header.top .date{font-size:15px;color:var(--muted);font-weight:500;margin-top:2px}
+.box{position:relative;background:linear-gradient(180deg,var(--box2),var(--box));color:var(--ink);border:1px solid var(--line);border-radius:3px;box-shadow:0 16px 30px -18px #000,inset 0 1px 0 #ffffff0a;padding:16px 18px;margin:0 0 14px}
+.box::before{content:"";position:absolute;inset:4px;border:1px solid #c8a5651a;border-radius:2px;pointer-events:none}
+.box::after{content:"";position:absolute;inset:-1px;pointer-events:none;--c:var(--red);background:linear-gradient(var(--c),var(--c)) 0 0/12px 2px no-repeat,linear-gradient(var(--c),var(--c)) 0 0/2px 12px no-repeat,linear-gradient(var(--c),var(--c)) 100% 0/12px 2px no-repeat,linear-gradient(var(--c),var(--c)) 100% 0/2px 12px no-repeat,linear-gradient(var(--c),var(--c)) 0 100%/12px 2px no-repeat,linear-gradient(var(--c),var(--c)) 0 100%/2px 12px no-repeat,linear-gradient(var(--c),var(--c)) 100% 100%/12px 2px no-repeat,linear-gradient(var(--c),var(--c)) 100% 100%/2px 12px no-repeat}
+.box h2{font-size:13px;margin:0 0 10px;color:var(--red2);display:flex;align-items:center;gap:10px}
+.box h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line2),transparent)}
+.msg{font-size:19px;font-weight:500;font-style:italic;line-height:1.4;color:var(--ink)}
+.msg::after{content:"▼";font-style:normal;font-size:10px;color:var(--red2);margin-left:8px;vertical-align:2px;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.msg::after{animation:none}.bar i{transition:none}}
+/* boss */
+.boss{display:grid;grid-template-columns:92px 1fr;gap:16px;align-items:center}
+.sprite{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;font-size:44px;background:radial-gradient(circle at 50% 36%,#4d1814 0,#2a0e0c 55%,#110807 100%);border:2px solid var(--red);box-shadow:0 0 0 4px var(--box2),0 0 0 5px var(--line2),0 0 30px -4px #b3302a90,inset 0 -10px 18px #000000a0}
+.boss .name{font-family:var(--serif);font-weight:700;font-size:19px;line-height:1.2;color:var(--ink)}
+.boss .desc{font-size:15px;color:var(--muted);margin:4px 0 10px;font-style:italic}
+.hp{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)}
+.hp span{white-space:nowrap}
+.bar{flex:1;height:10px;border:1px solid var(--line2);border-radius:2px;background:#0a0807;overflow:hidden;box-shadow:inset 0 1px 3px #000}
+.bar i{display:block;height:100%;background:linear-gradient(#e0574a,#8e1f19);transition:width .5s}
+.bar.mid i{background:linear-gradient(#c9453a,#6e1915)}.bar.low i{background:linear-gradient(#8e2a22,#4a120f)}
+/* timeline */
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:56px 1fr 46px;gap:12px;align-items:start;padding:12px 6px;border-top:1px solid var(--line)}
+.tl li:first-child{border-top:0}
+.tl .t{font-family:var(--serif);font-weight:700;font-size:13px;padding-top:3px;white-space:nowrap;color:var(--gold)}
+.tl .tt{font-weight:700;font-size:17px;line-height:1.25;color:var(--ink)}
+.tl .dd{font-size:15px;color:var(--muted);margin-top:3px}
+.tl .tag{display:inline-block;font-size:12px;font-weight:700;background:#221e1a;color:#cdbb98;border:1px solid var(--line2);border-radius:3px;padding:1px 8px;margin-top:6px}
+.tl .tag.ex{background:var(--redbg);color:#f09a8e;border-color:#5a1d18}
+.tl li.now{background:linear-gradient(90deg,#b3302a26,transparent 85%);box-shadow:inset 2px 0 0 var(--red2)}
+.tl li.done .tt{text-decoration:line-through;text-decoration-color:var(--red);color:#6f665d}
+.tl li.done .t,.tl li.done .dd{opacity:.5}
+.chk{width:44px;height:44px;border:1px solid var(--line2);border-radius:3px;background:#0e0c0b;display:grid;place-items:center;font-size:20px;cursor:pointer;color:var(--gold);box-shadow:inset 0 2px 4px #000}
+.chk[aria-pressed=true]{background:var(--redbg);border-color:var(--red);color:#f1e6d0}
+button{font:inherit;cursor:pointer;color:inherit}
+.btn{min-height:44px;border:1px solid var(--red2);border-radius:3px;background:linear-gradient(#bd352d,#8f221c);color:#f6eee0;font-family:var(--serif);font-weight:700;font-size:14px;letter-spacing:.04em;padding:8px 18px;box-shadow:0 2px 0 #000,inset 0 1px 0 #ffffff26}
+.btn:active{transform:translateY(1px);box-shadow:0 1px 0 #000}
+.btn.ghost{background:transparent;border-color:var(--line2);color:var(--ink);box-shadow:none}
+a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.days{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 12px;margin:0 -2px 4px;scroll-snap-type:x mandatory}
+.days button{flex:none;scroll-snap-align:start;min-width:54px;min-height:58px;border:1px solid var(--line);border-radius:3px;background:var(--bg2);color:var(--muted);font-weight:500;font-size:13px;line-height:1.15}
+.days button b{display:block;font-family:var(--serif);font-size:19px;color:var(--ink);font-weight:700}
+.days button[aria-current=true]{background:linear-gradient(#bd352d,#8f221c);border-color:var(--red2);color:#f6eee0}
+.days button[aria-current=true] b{color:#fff}
+.days button.today:not([aria-current=true]){border-color:var(--gold)}
+label{display:block;font-weight:700;font-size:15px;margin:10px 0 4px;color:var(--ink)}
+input,select,textarea{font:inherit;font-size:16px;width:100%;min-height:44px;border:1px solid var(--line2);border-radius:3px;padding:8px 10px;background:#0e0c0b;color:var(--ink)}
+input::placeholder,textarea::placeholder{color:#6a6158}
+textarea{min-height:70px;resize:vertical}
+:focus-visible{outline:2px solid var(--red2);outline-offset:2px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.exam{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.exam:first-of-type{border-top:0}
+.cd{font-family:var(--serif);font-weight:900;font-size:20px;line-height:1;text-align:center;background:var(--redbg);border:1px solid #5a1d18;border-radius:3px;padding:9px 2px;color:#f09a8e}
+.cd small{display:block;font-size:10px;font-weight:700;margin-top:5px;color:#c9776c}
+.ex-n{font-weight:800;font-size:17px}.ex-d{font-size:14px;color:var(--muted)}
+.x{min-width:44px;min-height:44px;border:0;background:transparent;font-size:18px;color:var(--muted)}
+.wo li{display:grid;grid-template-columns:1fr 46px;gap:12px;padding:12px 0;border-top:1px solid var(--line);list-style:none}
+.wo{margin:0;padding:0}.wo li:first-child{border-top:0}
+.wo .n{font-weight:800;font-size:17px}.wo .s{font-family:var(--serif);font-weight:700;font-size:13px;color:var(--gold);margin:4px 0}.wo .tip{font-size:15px;color:var(--muted)}
+.sub{font-size:13px;color:var(--red2);margin:18px 0 6px}
+ul.plain{margin:6px 0 0;padding-left:20px}ul.plain li{margin:5px 0}ul.plain li::marker{color:var(--red2)}
+.meal{padding:12px 0;border-top:1px solid var(--line)}.meal:first-of-type{border-top:0}
+.meal .h{display:flex;justify-content:space-between;gap:8px;font-weight:800}.meal .h span{font-family:var(--serif);font-size:12px;font-weight:700;color:var(--gold);white-space:nowrap;padding-top:3px}
+.chat{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow-y:auto;padding:4px 2px 8px}
+.bub{padding:10px 13px;border-radius:3px;border:1px solid var(--line2);max-width:88%;white-space:pre-wrap;font-size:16px;color:var(--ink)}
+.bub.me{align-self:flex-end;background:var(--redbg);border-color:#5a1d18}.bub.ai{align-self:flex-start;background:#1f1b18}
+.bub img{max-width:160px;border-radius:3px;display:block;margin-bottom:6px}
+.note{font-size:14px;color:var(--muted)}
+details summary{color:var(--ink)}
+b{color:var(--ink)}
+.hide{display:none!important}
+.seal{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center;margin:4px 0 14px}
+.seal .s{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:radial-gradient(circle at 50% 36%,#4d1814,#140807);border:2px solid var(--red);box-shadow:0 0 0 3px var(--box2),0 0 0 4px var(--line2),0 0 24px -4px #b3302a90}
+.seal .t{font-family:var(--serif);font-weight:700;font-size:18px;line-height:1.2}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:#0a0908f2;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav.tabs button{background:none;border:0;color:#7d7369;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:700;font-size:12px;position:relative}
+nav.tabs button svg{width:23px;height:23px}
+nav.tabs button[aria-current=true]{color:var(--ink)}
+nav.tabs button[aria-current=true] svg{color:var(--red2)}
+nav.tabs button[aria-current=true]::before{content:"";position:absolute;top:-5px;left:26%;right:26%;height:2px;background:var(--red2);box-shadow:0 0 12px var(--red2)}
+.toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);width:min(92vw,560px);opacity:0;pointer-events:none;transition:.25s;z-index:9}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast .box{margin:0;display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center;box-shadow:0 20px 40px -10px #000}
+.toast .sp{font-size:30px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 36%,#4d1814,#140807);border:1px solid var(--red)}
+.pill{display:inline-block;font-size:12px;font-weight:700;border:1px solid var(--line2);border-radius:999px;padding:2px 10px;background:#1f1b18;color:var(--ink)}
+.switch{display:flex;align-items:center;gap:12px;font-weight:700;margin:10px 0}
+.switch input{width:24px;min-height:24px;height:24px;accent-color:var(--red)}
+.launch{text-align:center;padding:24px 18px 22px;background:radial-gradient(120% 90% at 50% 0,#4f1713 0,#1d0d0b 60%,#120c0a 100%);border-color:#5a1d18}
+.launch .k{font-family:var(--serif);font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--gold)}
+.launch .big{font-family:var(--serif);font-weight:900;font-size:clamp(30px,9.5vw,46px);line-height:1.02;margin:10px 0 8px;color:#f6eee0;text-shadow:0 0 24px #d4493e99,0 2px 0 #000;text-wrap:balance;animation:glow 2.6s ease-in-out infinite}
+@keyframes glow{50%{text-shadow:0 0 40px #d4493ee0,0 2px 0 #000}}
+.launch .d{font-family:var(--serif);font-weight:700;font-size:16px;color:var(--red2)}
+.launch p{margin:14px auto 0;max-width:34em;font-size:16px;color:#d9cfbe}
+.launch p b{color:#f6eee0}
+@media (prefers-reduced-motion:reduce){.launch .big{animation:none}}
+</style>
+</head>
+<body>
+<main>
+ <header class="top"><svg class="crest" viewBox="0 0 40 44" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c5372f"/><stop offset="1" stop-color="#5a1613"/></linearGradient></defs><path d="M20 2 37 8v13c0 10-7 17-17 21C10 38 3 31 3 21V8Z" fill="url(#cg)" stroke="#c8a565" stroke-width="1.4"/><path d="M20 7l2 4v15h-4V11Z" fill="#f1e6d0"/><rect x="13.5" y="25.5" width="13" height="2.6" rx="1" fill="#c8a565"/><rect x="19" y="28" width="2" height="5" fill="#2a0e0c"/><circle cx="20" cy="34.6" r="1.9" fill="#c8a565"/></svg><div class="ttl"><h1 id="appTitle">Crónica Miguel</h1><div class="date" id="todayLbl"></div></div></header>
+
+ <!-- HOY -->
+ <section id="v-hoy">
+  <div class="box launch hide" id="launch" role="status"></div>
+  <div class="box"><h2 class="px">Mensaje del día</h2><div class="msg" id="dayMsg"></div></div>
+  <div class="days" id="days" aria-label="Elegir día"></div>
+  <div class="box" id="bossBox"></div>
+  <div class="box"><h2 class="px" id="tlTitle">Misiones de hoy</h2><ul class="tl" id="tl"></ul></div>
+ </section>
+
+ <!-- EXAMENES -->
+ <section id="v-exam" class="hide">
+  <div class="box"><h2 class="px">Dragones a la vista</h2><p class="note" style="margin:0 0 6px">Cada examen que añadas mete bloques de estudio en tu rutina hasta ese día. Cuanto más cerca, más tiempo le toca.</p><div id="examList"></div></div>
+  <div class="box"><h2 class="px">Nuevo examen o evento</h2>
+   <form id="examForm">
+    <label for="exS">Asignatura o evento</label><input id="exS" required placeholder="Ej: Física y Química">
+    <div class="grid2"><div><label for="exD">Fecha</label><input id="exD" type="date" required></div>
+    <div><label for="exK">Tipo</label><select id="exK"><option value="examen">Examen</option><option value="evento">Evento</option></select></div></div>
+    <label for="exN">Nota (opcional)</label><input id="exN" placeholder="Ej: temas 3 y 4">
+    <div class="row" style="margin-top:12px"><button class="btn" type="submit">Añadir</button></div>
+   </form>
+  </div>
+ </section>
+
+ <!-- GYM -->
+ <section id="v-gym" class="hide">
+  <div class="days" id="gymDays" aria-label="Elegir entreno"></div>
+  <div class="box" id="gymBox"></div>
+  <div class="box" id="progBox"><h2 class="px">Diario de progreso</h2>
+  <p class="note" style="margin:0 0 6px">Peso cada 2 semanas y cintura una vez al mes, por la mañana. La cintura se mide a la altura del ombligo.</p>
+  <form id="progForm"><div class="grid2"><div><label for="pgD">Fecha</label><input id="pgD" type="date" required></div><div><label for="pgW">Peso (kg)</label><input id="pgW" inputmode="decimal" placeholder="60,1"></div></div>
+  <label for="pgC">Cintura (cm)</label><input id="pgC" inputmode="decimal" placeholder="Ej: 72">
+  <div class="row" style="margin-top:12px"><button class="btn" type="submit">Guardar medida</button></div></form>
+  <div id="progOut"></div></div>
+ <div class="box" id="gymNotes"></div>
+ </section>
+
+ <!-- COMIDA / MAESTRO -->
+ <section id="v-food" class="hide">
+  <div class="box"><h2 class="px">Maestro del gremio</h2>
+   <div class="seal"><div class="s" aria-hidden="true">🧙</div><div><div class="t">Nutricionista y entrenador</div><div class="note">Cuéntale qué has comido (o mándale foto), cómo te fue el entreno o pregúntale dudas.</div></div></div>
+   <div id="mGo"></div>
+   <div id="inApp" class="hide" style="margin-top:14px">
+    <div class="chat" id="chat" aria-live="polite"></div>
+    <form id="chatForm">
+     <textarea id="chatIn" placeholder="Ej: hoy he comido macarrones con atún y una manzana"></textarea>
+     <div class="row" style="margin-top:8px"><label class="btn ghost" for="chatImg" style="margin:0;display:inline-flex;align-items:center">Foto</label><input id="chatImg" type="file" accept="image/*" class="hide"><span class="note" id="imgName"></span><button class="btn" type="submit" style="margin-left:auto">Enviar</button></div>
+    </form>
+   </div>
+  </div>
+  <div class="box" id="foodBox"></div>
+ </section>
+
+ <!-- AJUSTES -->
+ <section id="v-set" class="hide">
+  <div class="box"><h2 class="px">Maestro</h2>
+   <p class="note" style="margin-top:0">Pega el enlace de tu conversación "Asistente de Crónicas de Miguel". Se guarda dentro de tu app, no en el código, así que nadie más lo ve.</p>
+   <label for="mUrl">Enlace de la conversación</label><input id="mUrl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://claude.ai/chat/...">
+   <div class="row" style="margin-top:10px"><button class="btn" id="mSave" type="button">Guardar enlace</button><button class="btn ghost" id="mDel" type="button">Quitar</button></div>
+   <p class="note" id="mMsg"></p>
+  </div>
+  <div class="box"><h2 class="px">Avisos en el iPhone</h2>
+   <p style="margin:0 0 8px">Las notificaciones llegan a través del Calendario del iPhone. Hay dos archivos:</p>
+   <ol class="plain" style="padding-left:20px;margin:0 0 10px">
+    <li><b>Rutina fija</b>: impórtalo una sola vez. Se repite cada semana.</li>
+    <li><b>Exámenes y estudio</b>: impórtalo cada vez que añadas o cambies un examen.</li>
+   </ol>
+   <div class="row"><button class="btn" id="icsRoutine">Descargar rutina fija</button><button class="btn ghost" id="icsExams">Descargar exámenes y estudio</button></div>
+   <p class="note" id="icsMsg"></p>
+   <details style="margin-top:8px"><summary style="font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center">Cómo importarlo paso a paso</summary>
+    <ol class="plain"><li>En la app Calendario, crea un calendario nuevo llamado "Disciplina" (Calendarios → Añadir calendario).</li><li>Pulsa el botón de descarga aquí.</li><li>Si te sale directamente "Añadir todo", púlsalo y elige el calendario "Disciplina". Si se guarda como archivo, ábrelo en Archivos → Descargas y pulsa "Añadir todo".</li><li>Cuando vuelvas a importar exámenes, borra antes los eventos viejos de estudio para no duplicarlos.</li><li>Asegúrate de que las notificaciones del Calendario están activadas en Ajustes → Notificaciones → Calendario.</li></ol>
+   </details>
+  </div>
+  <div class="box"><h2 class="px">Tu equipo</h2>
+   <div class="switch"><input type="checkbox" id="optTan"><label for="optTan" style="margin:0">Ya tengo el autobronceador</label></div>
+   <div class="switch"><input type="checkbox" id="optFri"><label for="optFri" style="margin:0">Ir al gym también los viernes</label></div>
+   <p class="note">Peroxiben: la primera semana úsalo en noches alternas; después, todas las noches de granos.</p>
+  </div>
+  <div class="box"><h2 class="px">Copia de seguridad</h2>
+   <p class="note" id="syncLbl" style="margin-top:0"></p>
+   <div class="row"><button class="btn ghost" id="copyBk">Copiar copia</button><button class="btn ghost" id="pasteBk">Restaurar copia</button></div>
+   <textarea id="bkArea" class="hide" placeholder="Pega aquí tu copia y pulsa Restaurar"></textarea>
+  </div>
+ </section>
+</main>
+
+<nav class="tabs" aria-label="Secciones">
+ <button data-v="hoy" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 20 12 4l8 16H4Z"/><path d="M12 10v4"/></svg>Hoy</button>
+ <button data-v="exam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Exámenes</button>
+ <button data-v="gym"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"/></svg>Gym</button>
+ <button data-v="food"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 11h14a7 7 0 0 1-14 0Z"/><path d="M9 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4"/></svg>Maestro</button>
+ <button data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Ajustes</button>
+</nav>
+
+<div class="toast" id="toast" role="status"><div class="box"><div class="sp" id="tSp"></div><div class="msg" id="tMsg" style="font-size:16px"></div></div></div>
+
+<script id="data" type="application/json">{"gym_food": {"gym": {"notes": ["Semana 1 tras el parón: usa pesos más ligeros y deja 3-4 repeticiones en la recámara (RIR 3-4). Tu cuerpo recuerda rápido, no tengas prisa.", "Semana 2: deja 2-3 repeticiones en la recámara. A partir de la semana 3: 1-2 en la recámara en los ejercicios principales.", "Con 16 años la técnica va siempre por delante del peso. Nada de buscar tu máximo (1RM) ni de hacer series hasta el fallo total con barra.", "Los abdominales se marcan con músculo abdominal entrenado + buena alimentación + descanso. No existe quemar grasa solo de una zona: entrena el abdomen para que crezca, no para 'quemar'.", "Si un día estás reventado, con dolor raro o mal dormido, baja el peso o haz solo la mitad. Saltarte un día no arruina nada.", "Dolor articular (rodilla, hombro, espalda baja) = para ese ejercicio. Agujetas musculares = normal, sobre todo la primera semana.", "Apunta en la app (casilla \"kg\" de cada ejercicio) el peso que usas. Lo que no se mide no se puede mejorar.", "Las piernas también cuentan para verte definido: un cuerpo equilibrado se ve mejor y te hace más fuerte en todo.", "Split de siempre: lunes y jueves empuje (pecho, hombro, tríceps), martes espalda y bíceps, miércoles pierna. Así el pecho, tu prioridad, se entrena 2 veces por semana.", "Si no vas el viernes, la espalda solo se entrena el martes. Cuando puedas, ve el viernes: te ayudará a mejorar la espalda.", "Abdomen 3 días: lunes, miércoles y jueves, al final del entreno. Martes y viernes descansa el abdomen.", "Cardio: no lo necesitas para definir (estás delgado y creciendo). Basta con los 3-4 min de bici del calentamiento. Si te apetece por salud o resistencia, 15-20 min suaves 1-2 días, nunca como castigo."], "progression": "Regla de la doble progresión: cada ejercicio tiene un rango de repeticiones (por ejemplo 6-10). Empieza con un peso con el que llegues al número bajo con buena técnica. Cuando consigas el número alto en TODAS las series con técnica limpia, la próxima sesión sube el peso lo mínimo posible (1-2,5 kg en mancuernas o máquinas, 2,5 kg en barra) y vuelve a empezar desde abajo. En dominadas y fondos con tu peso corporal: primero suma repeticiones; cuando superes el rango, añade un poco de lastre o haz la bajada más lenta (3 segundos). En abdominales: suma repeticiones, segundos o haz la variante más difícil. Cada 6-8 semanas haz una semana más suave (menos series, mismo peso) para recuperar.", "warmup": "8-10 min: 3-4 min de bici o elíptica suave para entrar en calor, luego movilidad (círculos de brazos, rotaciones de cadera, sentadilla sin peso x10, gato-camello x8) y después 2 series de aproximación del primer ejercicio: una al 50% del peso x10 y otra al 75% x5. Así llegas listo sin cansarte.", "days": {"1": {"name": "Lunes · Pecho, hombro y tríceps", "focus": "Empuje A: pecho prioritario", "exercises": [{"name": "Press banca con barra", "sets": "4", "reps": "6-10", "rest": "2-3 min", "tip": "Escápulas juntas y abajo, pies firmes, baja controlado al pecho."}, {"name": "Press inclinado con mancuernas", "sets": "3", "reps": "8-12", "rest": "2 min", "tip": "Banco a 30°, codos a 45°, estira bien abajo."}, {"name": "Aperturas en polea o máquina contractora", "sets": "3", "reps": "12-15", "rest": "90 s", "tip": "Codos algo flexionados, aprieta el pecho al cerrar."}, {"name": "Press militar con mancuernas sentado", "sets": "3", "reps": "8-12", "rest": "2 min", "tip": "Abdomen apretado, sin arquear la espalda baja."}, {"name": "Elevaciones laterales", "sets": "3", "reps": "12-15", "rest": "60 s", "tip": "Sube hasta la altura del hombro, sin balancear."}, {"name": "Extensión de tríceps en polea", "sets": "3", "reps": "10-15", "rest": "60 s", "tip": "Codos pegados al cuerpo, solo se mueve el antebrazo."}], "abs": [{"name": "Crunch en polea alta de rodillas", "sets": "3", "reps": "10-15", "rest": "60 s", "tip": "Enrolla la columna hacia las rodillas, no tires con brazos."}, {"name": "Elevaciones de piernas colgado", "sets": "3", "reps": "8-12", "rest": "60 s", "tip": "Piernas casi rectas, sube controlado y baja lento."}, {"name": "Plancha frontal", "sets": "3", "reps": "30-45 s", "rest": "45 s", "tip": "Glúteos apretados, costillas abajo, cuerpo en línea recta."}]}, "2": {"name": "Martes · Espalda y bíceps", "focus": "Tirón: espalda ancha y bíceps", "exercises": [{"name": "Dominadas (prono)", "sets": "4", "reps": "6-10", "rest": "2-3 min", "tip": "Pecho hacia la barra, baja hasta estirar del todo."}, {"name": "Remo con barra o en máquina", "sets": "3", "reps": "8-10", "rest": "2 min", "tip": "Espalda recta, lleva la barra al ombligo."}, {"name": "Jalón al pecho agarre neutro", "sets": "3", "reps": "10-12", "rest": "90 s", "tip": "Saca pecho y baja hasta la clavícula."}, {"name": "Remo con mancuerna a una mano", "sets": "3", "reps": "10-12", "rest": "90 s", "tip": "Lleva el codo hacia la cadera, sin girar el tronco."}, {"name": "Face pull en polea", "sets": "3", "reps": "12-15", "rest": "60 s", "tip": "Tira hacia la cara abriendo los codos; cuida los hombros."}, {"name": "Curl de bíceps con barra Z", "sets": "3", "reps": "8-12", "rest": "60 s", "tip": "Codos quietos, baja lento en 2-3 segundos."}], "abs": []}, "3": {"name": "Miércoles · Pierna", "focus": "Pierna completa + core", "exercises": [{"name": "Sentadilla goblet o con barra", "sets": "4", "reps": "6-10", "rest": "2-3 min", "tip": "Rodillas siguen la punta del pie, espalda neutra, baja controlado."}, {"name": "Peso muerto rumano con mancuernas", "sets": "3", "reps": "8-10", "rest": "2 min", "tip": "Cadera atrás, espalda recta, nota el estiramiento detrás."}, {"name": "Prensa de piernas", "sets": "3", "reps": "10-12", "rest": "2 min", "tip": "No despegues la cadera del respaldo ni bloquees las rodillas."}, {"name": "Curl femoral en máquina", "sets": "3", "reps": "10-12", "rest": "90 s", "tip": "Sube rápido, baja en 2-3 segundos."}, {"name": "Elevación de gemelos de pie", "sets": "3", "reps": "12-15", "rest": "60 s", "tip": "Pausa de un segundo arriba y estira del todo abajo."}], "abs": [{"name": "Elevaciones de piernas colgado", "sets": "3", "reps": "8-12", "rest": "60 s", "tip": "Piernas casi rectas, sube controlado y baja lento."}, {"name": "Crunch en máquina o polea", "sets": "3", "reps": "10-15", "rest": "60 s", "tip": "Expulsa el aire al encogerte, aprieta abajo."}, {"name": "Leñador en polea (woodchopper)", "sets": "3", "reps": "10-12 por lado", "rest": "45 s", "tip": "Gira desde el tronco, brazos casi rectos, controlado."}]}, "4": {"name": "Jueves · Pecho, hombro y tríceps", "focus": "Empuje B: pecho superior + abdomen extra", "exercises": [{"name": "Press inclinado con barra o Smith", "sets": "4", "reps": "6-10", "rest": "2-3 min", "tip": "Banco a 30°, baja a la parte alta del pecho."}, {"name": "Press plano con mancuernas", "sets": "3", "reps": "8-12", "rest": "2 min", "tip": "Baja hasta notar el estiramiento, sube juntando un poco."}, {"name": "Fondos en paralelas", "sets": "3", "reps": "8-12", "rest": "2 min", "tip": "Inclínate un poco hacia delante para dar más pecho."}, {"name": "Cruces de polea de abajo arriba", "sets": "3", "reps": "12-15", "rest": "60 s", "tip": "Sube las manos hacia la barbilla apretando el pecho."}, {"name": "Elevaciones laterales en polea", "sets": "3", "reps": "12-15", "rest": "60 s", "tip": "Movimiento lento, sin impulso."}, {"name": "Press francés con mancuernas o barra Z", "sets": "3", "reps": "10-12", "rest": "60 s", "tip": "Codos apuntando al techo, baja controlado."}], "abs": [{"name": "Crunch en polea alta de rodillas", "sets": "3", "reps": "10-15", "rest": "60 s", "tip": "Enrolla la columna hacia las rodillas, no tires con brazos."}, {"name": "Dead bug", "sets": "3", "reps": "8-10 por lado", "rest": "45 s", "tip": "Lumbar pegada al suelo todo el rato, movimiento lento."}, {"name": "Plancha lateral", "sets": "2", "reps": "25-40 s por lado", "rest": "45 s", "tip": "Cadera alta, cuerpo en línea de cabeza a pies."}]}, "5": {"name": "Viernes · Espalda y bíceps (opcional)", "focus": "Si vas: segundo día de espalda", "exercises": [{"name": "Dominadas supinas (chin-ups)", "sets": "3", "reps": "8-12", "rest": "2 min", "tip": "Agarre hacia ti; baja del todo en cada repetición."}, {"name": "Remo en polea baja", "sets": "3", "reps": "10-12", "rest": "90 s", "tip": "Saca pecho y junta escápulas al final."}, {"name": "Pullover en polea alta", "sets": "3", "reps": "12-15", "rest": "60 s", "tip": "Brazos casi rectos, lleva la barra a los muslos."}, {"name": "Curl martillo con mancuernas", "sets": "3", "reps": "10-12", "rest": "60 s", "tip": "Pulgares arriba, sin balancear el cuerpo."}], "abs": []}}}, "food": {"principles": ["Estás creciendo y entrenando: tu cuerpo necesita comer BIEN y comer SUFICIENTE. Nada de dietas, ni de contar calorías, ni de saltarte comidas.", "Para ganar algo de músculo sin hincharte, come un poquito más de lo que gastas con comida de calidad. Si en un mes tu peso sube un poco (unos 0,5-1 kg), vas perfecto.", "Proteína en TODAS las comidas: es el material con el que se construye el músculo.", "Método del plato: 1/3 proteína (carne, pescado, huevos, legumbres), 1/3 hidratos (arroz, pasta, patata, pan) y 1/3 verdura o ensalada. Los días de gym, que la parte de hidratos sea generosa.", "Hidratos = energía para entrenar. No les tengas miedo: arroz, pasta, pan, patata y avena son tus aliados.", "Grasas buenas a diario: aceite de oliva, frutos secos, aguacate, huevos.", "2-3 piezas de fruta al día y verdura en comida y cena.", "Si tienes hambre, come. Si un día comes menos, no pasa nada; al siguiente sigues normal.", "Lácteos (leche, yogur, queso) ayudan con la proteína y el calcio para tus huesos, que siguen creciendo.", "No necesitas suplementos ni batidos raros: con comida normal y variada lo tienes todo. Si te interesa alguno, háblalo antes con tus padres y tu médico."], "proteinSources": ["Huevos (cocidos, revueltos, en tortilla)", "Pollo y pavo", "Ternera y cerdo magro", "Atún, salmón, merluza, sardinas", "Yogur natural o griego y skyr", "Leche y queso fresco batido", "Queso (fresco, tierno, curado con moderación)", "Jamón serrano o de pavo", "Lentejas, garbanzos y alubias", "Tofu o soja texturizada", "Frutos secos y crema de cacahuete (aportan algo de proteína y mucha energía)"], "meals": {"desayuno": {"time": "07:15", "idea": "Desayuno completo para aguantar la mañana: proteína + hidratos + fruta.", "examples": ["Tostadas con aceite de oliva y jamón o huevos revueltos + vaso de leche + una fruta", "Bol de avena con leche, plátano y un puñado de frutos secos", "Yogur griego con cereales tipo copos de avena o muesli, fruta y miel", "Bocadillo pequeño de tortilla francesa + zumo natural o fruta"]}, "almuerzo": {"time": "11:00", "idea": "Snack del recreo fácil de llevar, con algo de proteína.", "examples": ["Bocadillo de pavo, jamón, atún o queso + una fruta", "Yogur líquido o batido de leche + puñado de frutos secos", "Sándwich de crema de cacahuete y plátano", "Bocadillo de tortilla de patata"]}, "comida": {"time": "15:30 (viernes 13:30)", "idea": "Comida principal antes del gym: plato completo con buena ración de hidratos para tener energía a las 16:45. Si comes muy cerca del entreno, no te pases de cantidad.", "examples": ["Arroz con pollo y verduras + fruta de postre", "Pasta con atún o carne picada y tomate + ensalada", "Lentejas o garbanzos guisados + pan + yogur", "Patata o boniato con merluza o salmón y verdura", "Si no te da tiempo a hacer la digestión: plato algo más pequeño y un plátano justo antes de entrenar"]}, "merienda": {"time": "18:15", "idea": "Post-gym: recarga con proteína + hidratos lo antes que puedas tras entrenar.", "examples": ["Vaso grande de leche o batido de chocolate + bocadillo de jamón o pavo", "Yogur griego o skyr con plátano y avena", "Bocadillo de atún o de huevo + una fruta", "Tostadas con queso fresco y miel + vaso de leche"]}, "cena": {"time": "20:30", "idea": "Cena completa con el método del plato. Que no sea solo ensalada: necesitas proteína e hidratos para recuperar mientras duermes.", "examples": ["Tortilla de patata o francesa + ensalada + pan", "Pescado a la plancha con patatas o arroz y verdura", "Pollo o pavo con cuscús o pasta y verduras salteadas", "Hamburguesa casera en pan con ensalada y patatas al horno", "Postre: yogur o fruta"]}}, "weekend": ["Salir con tus amigos es parte de la vida: disfrútalo sin culpa. Una comida no estropea una semana entera.", "Si puedes, haz una de las comidas del finde en casa, sobre todo la cena; así el resto da igual.", "En la hamburguesería: mejor hamburguesa doble o de pollo que menú gigante de cosas fritas; añade ensalada si hay y bebe agua o refresco zero.", "En la pizzería: comparte y elige una con proteína (jamón, pollo, atún); evita repetir con entrantes fritos.", "En el kebab: pide plato o durum con carne y ensalada, salsa al gusto pero sin pasarte.", "Antes de salir come algo con proteína (yogur, bocadillo) para no llegar con un hambre brutal.", "Al día siguiente vuelve sin más a tu forma normal de comer. No compenses comiendo menos ni haciendo cardio extra.", "Ojo con las bebidas energéticas: no son para tu edad, mejor agua, leche o zumo."], "hydration": "Bebe agua durante todo el día: lleva una botella al instituto y rellénala. Unos 2 litros al día, algo más los días de gym. En el entreno ve dando sorbos entre series. Pista fácil: si tu pis es clarito, vas bien hidratado. Los refrescos y bebidas energéticas no cuentan como hidratación.", "sleep": "Dormir es cuando el músculo crece de verdad. A tu edad necesitas 8-10 horas: si te levantas a las 6:45, intenta estar en la cama sobre las 22:30-23:00. Deja el móvil 30 minutos antes, habitación oscura y fresca, y procura acostarte a horas parecidas también el finde."}}, "rpg": {"titles": {"app": "Las Crónicas de Miguel", "subtitle": "Cada día, una mazmorra. Cada hábito, un jefe derrotado."}, "creatures": [{"id": "sabanon", "name": "Sabanón Atrapador", "emoji": "🛏️", "desc": "Criatura de mantas que te susurra «cinco minutitos más»."}, {"id": "goblin_grasiento", "name": "Goblin Grasiento", "emoji": "👺", "desc": "Se esconde en tus poros y siembra granos al amanecer."}, {"id": "trasgo_caries", "name": "Trasgo Caries", "emoji": "🦷", "desc": "Pequeño minero que excava túneles en tus dientes."}, {"id": "golem_rugetripas", "name": "Gólem Rugetripas", "emoji": "🗿", "desc": "Deja tu energía en cero si sales sin desayunar."}, {"id": "espectro_bostezo", "name": "Espectro del Bostezo", "emoji": "👻", "desc": "Flota por las aulas robando la atención de los héroes."}, {"id": "hidra_hambrona", "name": "Hidra Hambrona", "emoji": "🐍", "desc": "Cada cabeza pide comida basura. Solo un buen plato la calma."}, {"id": "torbellino_agobio", "name": "Torbellino del Agobio", "emoji": "🌪️", "desc": "Gira y gira en tu cabeza hasta que te paras a respirar."}, {"id": "blandurrio", "name": "Blandurrio el Perezoso", "emoji": "🫠", "desc": "Masa blandurria que te pega al sofá. Odia las pesas."}, {"id": "rata_picoteadora", "name": "Rata Picoteadora", "emoji": "🐀", "desc": "Te lleva a la despensa a por bollería a escondidas."}, {"id": "bruma_olvido", "name": "Bruma del Olvido", "emoji": "🌫️", "desc": "Niebla que borra lo aprendido si no lo repasas."}, {"id": "ogro_pendienton", "name": "Ogro Pendientón", "emoji": "👹", "desc": "Crece cada vez que dejas los deberes para luego."}, {"id": "dragon_examinador", "name": "Dragón Examinador", "emoji": "🐉", "desc": "Guardián de las notas. Solo se rinde ante quien estudia."}, {"id": "lobo_despensa", "name": "Lobo de la Despensa", "emoji": "🐺", "desc": "Aúlla de noche pidiendo cenas a deshoras."}, {"id": "sombra_poronegra", "name": "Sombra Poronegra", "emoji": "🌑", "desc": "Se cuela en tu piel mientras duermes si no la limpias."}, {"id": "sirena_scroll", "name": "Sirena del Scroll", "emoji": "🧜", "desc": "Canta vídeos infinitos para que no sueltes el móvil."}, {"id": "murcielago_lumbreante", "name": "Murciélago Lumbreante", "emoji": "🦇", "desc": "Se alimenta de la luz de las pantallas y roba tu sueño."}, {"id": "buho_desvelador", "name": "Búho Desvelador", "emoji": "🦉", "desc": "Ulula pensamientos a medianoche para que no duermas."}, {"id": "diablillo_aburrimiento", "name": "Diablillo del Aburrimiento", "emoji": "😈", "desc": "Convierte el tiempo libre en horas perdidas sin disfrutar."}, {"id": "quimera_caos", "name": "Quimera del Caos", "emoji": "🌀", "desc": "Bestia de mil cabezas que vive en las semanas sin plan."}, {"id": "senor_yalohare", "name": "Señor del Ya Lo Haré", "emoji": "👑", "desc": "Rey de la procrastinación. Su trono está hecho de excusas."}], "taskTypes": {"despertar": {"creature": "sabanon", "notify": ["¡Arriba, Miguel! El Sabanón Atrapador intenta retenerte.", "Sale el sol sobre el reino. Hora de levantarse, héroe.", "Escapa de las mantas encantadas. ¡La aventura empieza ya!"], "done": ["¡Has derrotado al Sabanón Atrapador! El día es tuyo.", "Te has liberado de las mantas encantadas. ¡Gran comienzo, Miguel!", "El Sabanón se retira derrotado. Primera victoria del día."]}, "piel_manana": {"creature": "goblin_grasiento", "notify": ["El Goblin Grasiento acecha en tus poros. ¡Al lavabo!", "Ritual de la piel matutino, Miguel. Prepara tus pociones.", "Un guerrero cuida su armadura. Y tu piel es la primera."], "done": ["¡Goblin Grasiento expulsado! Tu piel brilla (pero de la buena).", "Ritual completado. El Goblin huye a las cloacas.", "Armadura de piel reluciente. Así se empieza el día, Miguel."]}, "dientes": {"creature": "trasgo_caries", "notify": ["El Trasgo Caries está cavando. ¡Desenvaina el cepillo!", "Dos minutos de combate con cepillo, Miguel. Tú puedes.", "Protege tu fortaleza dental antes de que lleguen los trasgos."], "done": ["¡Has derrotado al Trasgo Caries! Sus túneles quedan sellados.", "Fortaleza dental defendida. Sonrisa de héroe asegurada.", "El Trasgo Caries huye sin botín. ¡Bien hecho!"]}, "desayuno": {"creature": "golem_rugetripas", "notify": ["El Gólem Rugetripas despierta. ¡Hora de desayunar, Miguel!", "Ningún aventurero sale sin provisiones. A desayunar.", "Recarga energía antes de partir hacia el insti."], "done": ["¡Gólem Rugetripas saciado! Energía al máximo para la jornada.", "Provisiones cargadas. Ya puedes partir hacia la aventura.", "Buen desayuno, buen día. El Gólem se queda dormido."]}, "insti": {"creature": "espectro_bostezo", "notify": ["Rumbo a la Academia, Miguel. ¡Que no te pille el Espectro!", "Mochila lista, mente despierta. ¡A por el insti!", "Hoy en la Academia se gana sabiduría. Atento en clase."], "done": ["¡Jornada en la Academia superada! El Espectro del Bostezo cae.", "Has vuelto del insti con más sabiduría que ayer. ¡Bien!", "Misión Academia completada. El Espectro no pudo contigo."]}, "comida": {"creature": "hidra_hambrona", "notify": ["La Hidra Hambrona ruge. Hora de una buena comida.", "Banquete en la taberna, Miguel. Come bien, héroe.", "Recupera fuerzas con un plato de verdad."], "done": ["¡Hidra Hambrona domada! Todas sus cabezas están calladas.", "Banquete completado. Tus fuerzas se renuevan.", "Comida de campeón. La Hidra se echa una siesta."]}, "descanso": {"creature": "torbellino_agobio", "notify": ["Hasta los paladines descansan. Tómate un respiro, Miguel.", "El Torbellino del Agobio gira. Para y respira un rato.", "Descanso en el campamento. Recarga antes de seguir."], "done": ["Torbellino del Agobio disipado. Mente fresca y lista.", "Descanso completado. El campamento te ha devuelto la energía.", "Respiro tomado. Un buen héroe sabe cuándo parar."]}, "gym": {"creature": "blandurrio", "notify": ["Blandurrio el Perezoso te llama al sofá. ¡Ignóralo y al gym!", "Hora de entrenar, Miguel. Los futuros agentes no paran.", "El campo de entrenamiento te espera. ¡A forjar músculo!"], "done": ["¡Has derrotado a Blandurrio el Perezoso! Músculo forjado.", "Entrenamiento completado. Hoy eres más fuerte que ayer.", "El Perezoso se derrite de miedo. ¡Brutal sesión, Miguel!"]}, "merienda": {"creature": "rata_picoteadora", "notify": ["La Rata Picoteadora ronda la despensa. Merienda con cabeza.", "Hora de merendar, Miguel. Una buena ración de viaje.", "Un tentempié de aventurero para aguantar la tarde."], "done": ["¡Rata Picoteadora burlada! Merienda de calidad conseguida.", "Ración de viaje consumida. Energía para la tarde.", "Buena merienda. La Rata se queda sin su bollería."]}, "estudio": {"creature": "bruma_olvido", "notify": ["La Bruma del Olvido se acerca. ¡A la biblioteca del gremio!", "Sesión de estudio, Miguel. Afila la mente como una espada.", "Abre los tomos del saber. El conocimiento te espera."], "done": ["¡Bruma del Olvido disipada! Lo aprendido se queda contigo.", "Sesión de estudio completada. Tu mente es más afilada.", "Los tomos del saber se cierran. ¡Gran trabajo, sabio Miguel!"]}, "deberes": {"creature": "ogro_pendienton", "notify": ["El Ogro Pendientón crece. ¡Acaba con él haciendo los deberes!", "Misiones del gremio pendientes, Miguel. A por ellas.", "Deberes ahora, libertad después. Así funciona el reino."], "done": ["¡Has derrotado al Ogro Pendientón! Ya no queda nada pendiente.", "Misiones del gremio entregadas. ¡Recompensa: tiempo libre!", "Deberes hechos. El Ogro vuelve a su cueva, encogido."]}, "examen_estudio": {"creature": "dragon_examinador", "notify": ["El Dragón Examinador se aproxima. ¡Prepara tus armas, Miguel!", "Entrenamiento contra el Dragón. Cada repaso es una flecha.", "Para vencer al dragón hay que estudiarlo. ¡A ello!"], "done": ["¡Has herido al Dragón Examinador! Ya conoces sus puntos débiles.", "Entrenamiento anti-dragón completado. Estás más preparado.", "Otra escama arrancada al Dragón. ¡Sigue así, Miguel!"]}, "cena": {"creature": "lobo_despensa", "notify": ["El Lobo de la Despensa aúlla. Hora de cenar, Miguel.", "Cena en la taberna del reino. Recupera fuerzas.", "El sol se pone. Una buena cena para cerrar la jornada."], "done": ["¡Lobo de la Despensa calmado! Cena completada.", "Banquete nocturno terminado. El Lobo se va a dormir.", "Buena cena, héroe. La jornada va llegando a su fin."]}, "piel_noche": {"creature": "sombra_poronegra", "notify": ["La Sombra Poronegra espera la noche. ¡Ritual de piel!", "Limpia la batalla del día de tu piel, Miguel.", "Ritual nocturno: lava, hidrata y protege tu armadura."], "done": ["¡Sombra Poronegra desterrada! Tu piel descansará limpia.", "Ritual nocturno completado. Mañana lo notarás.", "La Sombra no tiene dónde esconderse. ¡Piel protegida!"]}, "pantallas": {"creature": "sirena_scroll", "notify": ["La Sirena del Scroll canta. ¡Tapa tus oídos y suelta el móvil!", "Hora de apagar pantallas, Miguel. El sueño te lo agradecerá.", "El Murciélago Lumbreante huele luz. Apaga las pantallas."], "done": ["¡Has resistido el canto de la Sirena del Scroll! Pantallas fuera.", "Pantallas apagadas. El Murciélago Lumbreante se queda sin cena.", "Voluntad de hierro. La Sirena se hunde en el mar digital."]}, "dormir": {"creature": "buho_desvelador", "notify": ["El Búho Desvelador acecha. A la cama, Miguel.", "Hasta los héroes legendarios duermen. Hora de descansar.", "Mañana te espera otra aventura. Recarga en la posada."], "done": ["¡Búho Desvelador silenciado! Dulces sueños, héroe.", "Te retiras a la posada a tiempo. Mañana serás imparable.", "La mazmorra del día queda limpia. Descansa, Miguel."]}, "libre": {"creature": "diablillo_aburrimiento", "notify": ["Tiempo libre, Miguel. ¡Disfrútalo como un buen botín!", "Te lo has ganado. Haz algo que te mole de verdad.", "Hora libre en la taberna. ¿Diseño, rol o juegos?"], "done": ["¡Diablillo del Aburrimiento vencido! Tiempo libre bien vivido.", "Botín de tiempo libre disfrutado. Te lo merecías.", "Ocio de calidad conseguido. Hasta los héroes necesitan esto."]}, "domingo_plan": {"creature": "quimera_caos", "notify": ["La Quimera del Caos ronda tu semana. ¡Traza el mapa!", "Consejo de guerra dominical, Miguel. Planea la semana.", "Un buen estratega planea antes de la batalla."], "done": ["¡Quimera del Caos derrotada! Tu semana tiene mapa y rumbo.", "Plan semanal trazado. Ya sabes qué mazmorras te esperan.", "Consejo de guerra completado. La semana es tuya, estratega."]}}, "morning": ["Buenos días, Miguel. Un nuevo día, una nueva mazmorra por conquistar.", "El reino despierta y su héroe también. ¡A por el día!", "Hoy no tienes que ser perfecto, solo dar el siguiente paso.", "Cada mañana que te levantas es una batalla ganada al Sabanón.", "El futuro agente Santoyo empieza su turno. ¡Vamos!", "Los grandes diseñadores también empiezan con un primer boceto. Hoy es tu boceto.", "Afila la espada, ajusta la armadura y sal a por el día.", "Los dragones de hoy no saben lo que les espera.", "Pequeñas victorias hoy, leyenda mañana. Buenos días, héroe.", "El mapa del día está listo. Tú decides cómo recorrerlo.", "Respira hondo. Hoy vas a dar lo mejor que tengas, y eso basta.", "El gremio cuenta contigo, Miguel. ¡Que empiece la aventura!"], "random": ["La disciplina es la espada que nunca se oxida.", "No hace falta motivación cada día. Hace falta volver a la misión.", "Un héroe no nace, se forja día a día.", "Cada repaso es una flecha más en tu carcaj contra los exámenes.", "El músculo se forja en el gym, pero la voluntad se forja en la constancia.", "Dormir bien es el hechizo de recuperación más potente que existe.", "Los buenos policías son disciplinados, atentos y constantes. Ya estás entrenando.", "Todo gran diseñador empezó con un cuaderno lleno de bocetos.", "Un día flojo no borra todo lo que has avanzado. Sigue caminando.", "La constancia vence a los dragones que el talento solo no puede tocar.", "Hoy un poco, mañana otro poco. Así se construyen los castillos.", "Las pantallas pueden esperar. Tus sueños no.", "El Señor del Ya Lo Haré odia que empieces ahora mismo.", "Cinco minutos de estudio valen más que una hora de agobio.", "Tu yo del futuro te está mirando y está orgulloso.", "El entrenamiento duro hace las misiones fáciles.", "Si fallas una misión, no pasa nada. El héroe vuelve a intentarlo.", "El agente que patrulla y el diseñador que llena pasarelas comparten algo: constancia.", "Una mente descansada es una mente afilada.", "Cuida tu cuerpo: es la única armadura que llevarás siempre.", "No compitas con nadie. Tu único rival es el Miguel de ayer.", "Los mapas se recorren paso a paso, no de un salto.", "Estudiar no es castigo: es subir tu poder de verdad.", "Hasta el guerrero más fuerte empezó levantando una espada de madera.", "Cada hábito cumplido es una piedra más en tu fortaleza.", "La forma de vencer al Ogro Pendientón es empezar por lo más pequeño.", "Los héroes también se cansan. Lo que los distingue es que descansan y vuelven.", "Tu estilo, tus reglas, tu camino. Sigue forjándolo.", "Proteger y servir empieza por cuidarte a ti mismo.", "Hoy es un buen día para que el reino oiga hablar de Miguel."], "dayComplete": ["¡La mazmorra del día queda limpia! Todos los jefes han caído, Miguel.", "Jornada perfecta. Los bardos ya componen canciones sobre ti.", "Ni un solo monstruo en pie. Descansa, héroe, te lo has ganado.", "Misión diaria completada al 100%. El gremio está orgulloso.", "Has vencido a todas las criaturas del día. ¡Leyenda en construcción!", "Día conquistado. El reino duerme tranquilo gracias a ti.", "Todas las misiones cumplidas. Así se forja un futuro de campeón.", "¡Victoria total! Guarda la espada y disfruta del resto del día."], "exam": {"countdown": ["El Dragón de {asignatura} despierta en {dias} días. ¡Empieza a entrenar!", "Quedan {dias} días para la batalla de {asignatura}. Cada repaso cuenta.", "{dias} días para enfrentarte al guardián de {asignatura}. Prepara tu arsenal.", "La sombra de {asignatura} se acerca: {dias} días. Un poco cada día y lo tumbas.", "Faltan {dias} días para {asignatura}. Los héroes preparados no temen a dragones.", "Cuenta atrás: {dias} días para {asignatura}. Hoy, otra escama menos al dragón."], "eve": ["Mañana es la batalla de {asignatura}. Repaso ligero y a dormir pronto, héroe.", "La víspera del duelo contra {asignatura}. Confía en tu entrenamiento.", "Mañana te enfrentas a {asignatura}. Prepara la mochila y descansa bien.", "Último repaso de {asignatura}. Esta noche, el mejor hechizo es dormir."], "day": ["¡Hoy cae el Dragón de {asignatura}! Mucha suerte, Miguel.", "Día de batalla: {asignatura}. Respira, lee con calma y da lo mejor.", "Has entrenado para esto. A por {asignatura}, héroe.", "El gremio entero está contigo. ¡Suerte en {asignatura}!"]}}}</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent);
+const GYM=D.gym_food.gym, FOOD=D.gym_food.food, RPG=D.rpg;
+const K='disciplina-miguel-v1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseISO=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const daysBetween=(a,b)=>Math.round((parseISO(iso(b))-parseISO(iso(a)))/864e5);
+const toMin=t=>{const [h,m]=t.split(':').map(Number);return h*60+m};
+const toT=m=>pad(Math.floor(m/60))+':'+pad(m%60);
+const DOW=['dom','lun','mar','mié','jue','vie','sáb'];
+const DOWL=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const MON=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const hash=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
+const pick=(arr,seed)=>arr&&arr.length?arr[hash(seed)%arr.length]:'';
+const creature=id=>(RPG.creatures||[]).find(c=>c.id===id)||{name:'Bestia misteriosa',emoji:'🐉',desc:''};
+
+/* ---------- state ---------- */
+const SEED={v:1,updated:0,done:{},gymDone:{},exams:[
+ {id:'e2',subject:'Castellano',date:'2026-12-03',kind:'examen',note:''},
+ {id:'e3',subject:'Economía',date:'2026-12-04',kind:'examen',note:''},
+ {id:'e4',subject:'Matemáticas',date:'2026-12-10',kind:'examen',note:'Cuenta para el 2.º trimestre'}],
+ opts:{tan:false,fri:false},chat:[]};
+let S;
+try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!S||!S.v)S=structuredClone(SEED);
+S.opts=S.opts||{};S.done=S.done||{};S.gymDone=S.gymDone||{};S.chat=S.chat||[];S.exams=S.exams||[];
+let dbRef=null,writing=false,pendingWrite=false;
+function prune(){const lim=iso(addDays(new Date(),-45));for(const k of Object.keys(S.done))if(k<lim)delete S.done[k];for(const k of Object.keys(S.gymDone))if(k<lim)delete S.gymDone[k];S.chat=S.chat.slice(-30).map(m=>({role:m.role,text:m.text}))}
+function save(){prune();S.updated=Date.now();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}queueDb()}
+let dbTimer;
+function queueDb(){if(!dbRef)return;clearTimeout(dbTimer);dbTimer=setTimeout(writeDb,800)}
+async function writeDb(){if(!dbRef)return;if(writing){pendingWrite=true;return}writing=true;try{await dbRef.set(JSON.parse(JSON.stringify(S)));$('#syncLbl').textContent='Guardado en tu cuenta de Claude. Se conserva aunque borres el navegador.'}catch(e){$('#syncLbl').textContent='No se pudo guardar en la nube ahora; está guardado en este móvil.'}writing=false;if(pendingWrite){pendingWrite=false;writeDb()}}
+
+/* ---------- schedule ---------- */
+function upcomingExams(date){
+ return S.exams.filter(e=>e.kind==='examen').map(e=>({...e,dd:daysBetween(date,parseISO(e.date))})).filter(e=>e.dd>0&&e.dd<=10).sort((a,b)=>a.dd-b.dd)}
+function studyPlan(date,minutes){
+ const ex=upcomingExams(date);if(!ex.length)return null;
+ const tomorrow=ex.filter(e=>e.dd===1);
+ if(tomorrow.length){const per=Math.max(30,Math.round(minutes/tomorrow.length/15)*15);return tomorrow.map(e=>({s:e.subject,m:per,dd:1}))}
+ const w=ex.map(e=>1/e.dd),tot=w.reduce((a,b)=>a+b,0);
+ let parts=ex.map((e,i)=>({s:e.subject,m:Math.max(15,Math.round(minutes*w[i]/tot/15)*15),dd:e.dd}));
+ return parts.slice(0,3)}
+function planTxt(p){return p.map(x=>x.s+' '+x.m+' min'+(x.dd===1?' (¡mañana!)':'')).join(' · ')}
+function skinNight(w){
+ const tanNight=(w===3||w===6);
+ if(tanNight&&S.opts.tan)return {title:'Piel de noche: bronceado',detail:'Limpiador Casmara → una avellana de crema + 1–2 gotas de autobronceador → lávate las manos. Hoy nada de Peroxiben.'};
+ if(tanNight)return {title:'Piel de noche: descanso',detail:'Limpiador Casmara + serum Casmara. Noche sin Peroxiben para que la piel descanse.'};
+ return {title:'Piel de noche: granos',detail:'Limpiador Casmara → seca y espera 5 min → Peroxiben 2,5 % en capa fina sobre los granos → serum si tira.'}}
+function buildDay(date){
+ const w=date.getDay();const L=[];const add=(type,time,title,detail,extra={})=>L.push({id:type+'@'+time,type,time,title,detail,...extra});
+ const todayEx=S.exams.filter(e=>e.date===iso(date));
+ const school=w>=1&&w<=5;
+ if(school){
+  const start=w===4?'09:00':'08:00',end=w===5?'13:00':'15:00';
+  const wake=w===4?'07:30':'07:00';const wm=toMin(wake);
+  add('despertar',wake,'Despertar','Levántate a la primera. Agua y luz.');
+  add('piel_manana',toT(wm+5),'Piel de mañana','Limpiador Casmara AZ+B3 → serum Casmara → protector solar (fluido Deliplus SPF 50+).');
+  add('desayuno',toT(wm+15),'Desayuno',FOOD.meals.desayuno?.idea||'Desayuno con proteína.');
+  add('dientes',toT(wm+35),'Dientes y mochila','Lávate los dientes y revisa la mochila.');
+  add('insti',start,'Instituto ('+start+'–'+end+')',(todayEx.length?'Hoy: '+todayEx.map(e=>(e.kind==='examen'?'examen de ':'')+e.subject).join(', ')+'. ':'')+'Almuerzo en el patio: '+(FOOD.meals.almuerzo?.idea||'algo con proteína y fruta.'),{exam:todayEx.length>0,end});
+  const lunch=w===5?'13:30':'15:30';
+  add('comida',lunch,'Comida',FOOD.meals.comida?.idea||'Plato completo con proteína.');
+  const gymDay=(w<=4)||(w===5&&S.opts.fri);
+  if(w<=4){
+   add('descanso','16:00','Descanso','Descansa de verdad: algo que te guste, sin pasarte de pantalla.');
+   add('gym','16:45','Gym: '+(GYM.days[w]?.name||'Entreno'),GYM.days[w]?.focus||'',{gym:w});
+   add('merienda','18:15','Merienda post-gym',FOOD.meals.merienda?.idea||'Proteína + hidrato.');
+   const p=studyPlan(date,90);
+   add(p?'examen_estudio':'deberes','18:45',p?'Estudio':'Deberes y repaso',p?planTxt(p)+'. Primero los deberes urgentes.':'Haz los deberes. Si te sobra tiempo, repasa lo de hoy.',{end:'20:15',exam:!!p});
+  }else{
+   add('descanso','14:00','Tarde libre','Viernes: te lo has ganado. Descansa y queda con tu party.');
+   if(gymDay)add('gym','17:00','Gym (opcional): '+(GYM.days[5]?.name||'Viernes'),GYM.days[5]?.focus||'',{gym:5});
+   const p=studyPlan(date,60);
+   if(p)add('examen_estudio','18:30','Estudio',planTxt(p),{end:'19:30',exam:true});
+  }
+  add('cena','20:30','Cena',w===5?'Si sales con tus amigos, intenta cenar en casa o elige algo con proteína y menos frito.':(FOOD.meals.cena?.idea||'Cena con proteína y verdura.'));
+  if(w<=4){const tm=upcomingExams(date).some(e=>e.dd===1);add(tm?'examen_estudio':'libre','21:15',tm?'Repaso final':'Tiempo libre',tm?'Repaso rápido de esquemas para mañana. Nada nuevo: solo repasar.':'Tu tiempo. Lo que te apetezca.',{exam:tm,end:'22:15'})}
+  const sk=skinNight(w);add('piel_noche','22:30',sk.title,sk.detail+' Y dientes.');
+  add('pantallas',w===5?'23:00':'22:45','Móvil fuera','Déjalo cargando lejos de la cama.');
+  add('dormir',w===5?'23:30':'23:15','A dormir','8 horas de descanso = energía, músculo y cara limpia.');
+ }else{
+  add('despertar','09:30','Despertar','Fin de semana, pero sin pasarte de la hora: el lunes lo agradecerás.');
+  add('piel_manana','09:35','Piel de mañana','Limpiador Casmara → serum → protector solar.');
+  add('desayuno','09:45','Desayuno',FOOD.meals.desayuno?.idea||'');
+  const p=studyPlan(date,120);
+  if(p)add('examen_estudio','11:00','Estudio',planTxt(p),{end:'13:00',exam:true});
+  add('comida','14:00','Comida','');
+  if(w===0){add('domingo_plan','17:00','Deberes y plan de la semana','Haz los deberes pendientes, prepara la mochila y mira los exámenes que vienen.',{end:'19:00'})}
+  else add('libre','16:00','Tarde libre','Sal, juega, descansa. Si hay plan con amigos, ¡a por ello!');
+  add('cena','20:30','Cena',w===6?'Si sales, intenta cenar en casa o elige algo con proteína y menos frito. Si no se puede, disfruta y mañana sigues igual.':'Cena tranquila en casa.');
+  const sk=skinNight(w);add('piel_noche',w===6?'23:00':'22:30',sk.title,sk.detail+' Y dientes.');
+  add('dormir',w===6?'23:30':'23:15','A dormir',w===0?'Mañana hay instituto: a la cama a tu hora.':'Sábado, pero no te pases.');
+ }
+ L.sort((a,b)=>toMin(a.time)-toMin(b.time));L.forEach((x,i)=>{x.until=x.end||(L[i+1]?L[i+1].time:toT(Math.min(toMin(x.time)+30,1439)))});return L}
+
+/* ---------- render: hoy ---------- */
+let sel=new Date();
+function renderDays(){
+ const t=new Date();let h='';
+ for(let i=0;i<8;i++){const d=addDays(t,i);const cur=iso(d)===iso(sel);h+=`<button data-d="${iso(d)}" class="${i===0?'today':''}" aria-current="${cur}">${i===0?'Hoy':DOW[d.getDay()]}<b>${d.getDate()}</b></button>`}
+ $('#days').innerHTML=h}
+function renderHoy(){
+ const t=new Date();
+ const cronDay=daysBetween(parseISO('2026-12-02'),t)+1;
+ $('#todayLbl').textContent=DOWL[t.getDay()]+' '+t.getDate()+' '+MON[t.getMonth()]+(cronDay>=1?' · Día '+cronDay+' de la crónica':'');
+ renderDays();
+ const k=iso(sel),isToday=k===iso(t);
+ const L=buildDay(sel);const dn=S.done[k]||{};
+ const doneN=L.filter(x=>dn[x.id]).length;
+ // message
+ let m=pick(t.getHours()<12?RPG.morning:RPG.random,k+t.getHours());
+ const nextEx=S.exams.map(e=>({...e,dd:daysBetween(t,parseISO(e.date))})).filter(e=>e.dd>=0).sort((a,b)=>a.dd-b.dd)[0];
+ if(nextEx&&RPG.exam){const tpl=nextEx.dd===0?pick(RPG.exam.day,k):nextEx.dd===1?pick(RPG.exam.eve,k):null;if(tpl)m=tpl.replaceAll('{asignatura}',nextEx.subject).replaceAll('{dias}',nextEx.dd)}
+ const lEl=$('#launch');
+ if(iso(t)==='2026-12-01'){
+  m='Esta noche se afilan las espadas. Mañana, 2 de diciembre, empieza tu leyenda, Miguel.';
+  lEl.innerHTML='<div class="k">VÍSPERA DE LA CAMPAÑA</div><div class="big">TODO EMPIEZA MAÑANA</div><div class="d">Miércoles 2 de diciembre · Día 1</div><p>Esta noche deja la mochila hecha y la ropa del gym preparada, y <b>a la cama a las 23:15</b>. Mañana a las 7:00 suena el cuerno de guerra: rutina completa, día de pierna y repaso para Castellano. El Sabanón Atrapador no sabe lo que se le viene.</p>';lEl.classList.remove('hide');
+ }else if(iso(t)==='2026-12-02'){
+  m='Día 1. El reino despierta y su héroe también. Hoy empieza todo, Miguel.';
+  lEl.innerHTML='<div class="k">LA CRÓNICA COMIENZA</div><div class="big">HOY EMPIEZA TODO</div><div class="d">2 de diciembre · Día 1</div><p>Hoy se escribe la primera página. Primer jefe, primer entreno de pierna y primer repaso para Castellano. <b>No hace falta ser perfecto: hace falta empezar.</b> ¡A por ellos, héroe!</p>';lEl.classList.remove('hide');
+ }else lEl.classList.add('hide');
+ if(doneN===L.length&&L.length)m=pick(RPG.dayComplete,k);
+ $('#dayMsg').textContent=m;
+ // current quest
+ const nowM=t.getHours()*60+t.getMinutes();
+ let cur=null;
+ if(isToday){cur=L.find(x=>!dn[x.id]&&toMin(x.time)<=nowM&&toMin(x.until)>nowM)||L.find(x=>!dn[x.id]&&toMin(x.time)>nowM)||L.find(x=>!dn[x.id])}
+ else cur=L.find(x=>!dn[x.id]);
+ const pct=L.length?Math.round(100*(L.length-doneN)/L.length):0;
+ if(cur){const tt=RPG.taskTypes?.[cur.type]||{};const c=creature(tt.creature);
+  $('#bossBox').innerHTML=`<h2 class="px">${isToday?'Misión actual':'Primera misión'} · ${esc(cur.time)}</h2><div class="boss"><div class="sprite" aria-hidden="true">${esc(c.emoji)}</div><div><div class="name">${esc(cur.title)}</div><div class="desc">${esc(pick(tt.notify,k+cur.id)||c.desc)}</div><div class="hp px"><span>PV del día</span><div class="bar ${pct<34?'low':pct<67?'mid':''}"><i style="width:${pct}%"></i></div><span>${L.length-doneN}/${L.length}</span></div></div></div><div class="row" style="margin-top:12px"><button class="btn" data-done="${esc(cur.id)}">Hecho</button><span class="note">${esc(c.name)}</span></div>`}
+ else $('#bossBox').innerHTML=`<h2 class="px">Día completado</h2><div class="boss"><div class="sprite" aria-hidden="true">🏆</div><div><div class="name">¡Todas las bestias derrotadas!</div><div class="desc">${esc(pick(RPG.dayComplete,k))}</div><div class="hp px"><span>PV</span><div class="bar low"><i style="width:0%"></i></div><span>0/${L.length}</span></div></div></div>`;
+ $('#tlTitle').textContent=isToday?'Misiones de hoy':'Misiones del '+DOWL[sel.getDay()]+' '+sel.getDate();
+ $('#tl').innerHTML=L.map(x=>{const d=!!dn[x.id];const now=cur&&cur.id===x.id&&isToday;
+  return `<li class="${d?'done':''} ${now?'now':''}"><div class="t">${esc(x.time)}</div><div><div class="tt">${esc(x.title)}</div>${x.detail?`<div class="dd">${esc(x.detail)}</div>`:''}${x.exam?'<span class="tag ex">Examen</span>':''}${x.gym?`<button class="tag" data-gogym="${x.gym}">Ver entreno →</button>`:''}</div><button class="chk" aria-pressed="${d}" aria-label="Marcar ${esc(x.title)}" data-done="${esc(x.id)}">${d?'✓':''}</button></li>`}).join('')}
+function toggleDone(id){
+ const k=iso(sel);const dn=S.done[k]=S.done[k]||{};const L=buildDay(sel);const x=L.find(i=>i.id===id);if(!x)return;
+ if(dn[id]){delete dn[id];save();renderHoy();return}
+ dn[id]=1;save();renderHoy();
+ const tt=RPG.taskTypes?.[x.type]||{};const c=creature(tt.creature);
+ const all=L.every(i=>dn[i.id]);
+ toast(c.emoji,all?pick(RPG.dayComplete,k):(pick(tt.done,k+id)||'¡Misión cumplida!'))}
+let tTimer;function toast(sp,msg){$('#tSp').textContent=sp;$('#tMsg').textContent=msg;$('#toast').classList.add('on');clearTimeout(tTimer);tTimer=setTimeout(()=>$('#toast').classList.remove('on'),3200)}
+
+/* ---------- exams ---------- */
+function renderExams(){
+ const t=new Date();const L=[...S.exams].sort((a,b)=>a.date.localeCompare(b.date));
+ $('#examList').innerHTML=L.length?L.map(e=>{const dd=daysBetween(t,parseISO(e.date));const d=parseISO(e.date);
+  return `<div class="exam"><div class="cd">${dd<0?'✓':dd===0?'HOY':dd}<small>${dd<0?'pasado':dd===0?'':dd===1?'día':'días'}</small></div><div><div class="ex-n">${e.kind==='evento'?'Evento: ':''}${esc(e.subject)}</div><div class="ex-d">${DOWL[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}${e.note?' · '+esc(e.note):''}</div></div><button class="x" data-delex="${esc(e.id)}" aria-label="Borrar ${esc(e.subject)}">✕</button></div>`}).join(''):'<p class="note">No hay exámenes. ¡Paz en el reino!</p>'}
+
+/* ---------- gym ---------- */
+let gsel=null;
+function renderGym(){
+ const t=new Date();if(gsel===null){const w=t.getDay();gsel=(w>=1&&w<=4)?w:(w===5&&S.opts.fri?5:1)}
+ const ks=[1,2,3,4,5];
+ $('#gymDays').innerHTML=ks.map(k=>`<button data-g="${k}" aria-current="${k===gsel}">${DOW[k]}<b>${k===5?'opc':'D'+k}</b></button>`).join('');
+ const day=GYM.days[gsel];if(!day){$('#gymBox').innerHTML='';return}
+ const gk=iso(t)+'#'+gsel;const gd=S.gymDone[gk]||{};
+ const row=(e,i,p)=>{const id=p+i;const d=!!gd[id];return `<li><div><div class="n">${esc(e.name)}</div><div class="row" style="gap:6px;margin:4px 0"><input class="kg" data-kg="${gsel}-${id}" inputmode="decimal" placeholder="kg" value="${esc((S.kg||{})[gsel+'-'+id]||'')}" aria-label="Peso en kg para ${esc(e.name)}" style="width:84px;min-height:36px;padding:4px 8px"><span class="note">último peso</span></div><div class="s">${esc(e.sets)} × ${esc(e.reps)}${e.rest?' · descanso '+esc(e.rest):''}</div>${e.tip?`<div class="tip">${esc(e.tip)}</div>`:''}</div><button class="chk" aria-pressed="${d}" data-gx="${id}" aria-label="Hecho ${esc(e.name)}">${d?'✓':''}</button></li>`};
+ $('#gymBox').innerHTML=`<h2 class="px">${esc(day.name)}</h2><p style="margin:0 0 8px;font-weight:700">${esc(day.focus||'')}</p>${GYM.warmup?`<p class="note" style="margin:0 0 6px"><b>Calentamiento:</b> ${esc(GYM.warmup)}</p>`:''}<ul class="wo">${(day.exercises||[]).map((e,i)=>row(e,i,'e')).join('')}</ul>${(day.abs||[]).length?`<h3 class="px sub">Abdomen</h3><ul class="wo">${day.abs.map((e,i)=>row(e,i,'a')).join('')}</ul>`:'<p class="note" style="margin-top:12px">Hoy el abdomen descansa.</p>'}`;
+ renderProg();$('#gymNotes').innerHTML=`<h2 class="px">Reglas del gremio</h2>${GYM.progression?`<p style="margin:0 0 6px"><b>Cómo progresar:</b> ${esc(GYM.progression)}</p>`:''}<ul class="plain">${(GYM.notes||[]).map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`}
+
+/* ---------- progress ---------- */
+const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:null};
+function spark(pts,unit){if(pts.length<2)return pts.length?`<p class="note">Primera medida: ${esc(pts[0].v)} ${unit}. Con la siguiente verás la gráfica.</p>`:'';
+ const W=320,H=110,P=26;const vs=pts.map(p=>p.v);let mn=Math.min(...vs),mx=Math.max(...vs);if(mx-mn<1){mn-=.5;mx+=.5}
+ const x=i=>P+i*(W-2*P)/(pts.length-1),y=v=>H-P+4-(v-mn)*(H-2*P)/(mx-mn);
+ const line=pts.map((p,i)=>x(i).toFixed(1)+','+y(p.v).toFixed(1)).join(' ');
+ const first=pts[0],last=pts[pts.length-1],dif=(last.v-first.v);
+ return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;margin:6px 0" role="img" aria-label="Evolución ${unit}"><polyline points="${line}" fill="none" stroke="#d4493e" stroke-width="2.5" stroke-linejoin="round"/>${pts.map((p,i)=>`<circle cx="${x(i).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="4" fill="#ece4d4" stroke="#b3302a" stroke-width="2"/>`).join('')}<text x="${P}" y="${H-4}" font-size="11" fill="#9a8f82">${esc(first.d.slice(5).split('-').reverse().join('/'))}</text><text x="${W-P}" y="${H-4}" font-size="11" fill="#9a8f82" text-anchor="end">${esc(last.d.slice(5).split('-').reverse().join('/'))}</text><text x="${W-P}" y="14" font-size="13" font-weight="800" fill="#ece4d4" text-anchor="end">${esc(String(last.v).replace('.',','))} ${unit} (${dif>=0?'+':''}${dif.toFixed(1).replace('.',',')})</text></svg>`}
+function renderProg(){
+ S.prog=S.prog||[];const L=[...S.prog].sort((a,b)=>a.d.localeCompare(b.d));
+ if(!$('#pgD').value)$('#pgD').value=iso(new Date());
+ const wp=L.filter(e=>e.w!=null).map(e=>({d:e.d,v:e.w})),cp=L.filter(e=>e.c!=null).map(e=>({d:e.d,v:e.c}));
+ $('#progOut').innerHTML=(L.length?`<h3 class="px sub">Peso</h3>${spark(wp,'kg')||'<p class="note">Sin datos.</p>'}<h3 class="px sub">Cintura</h3>${spark(cp,'cm')||'<p class="note">Sin datos.</p>'}<h3 class="px sub">Registro</h3>`+L.slice(-8).reverse().map(e=>`<div class="exam" style="grid-template-columns:1fr auto"><div><b>${esc(e.d.split('-').reverse().join('/'))}</b> · ${e.w!=null?esc(String(e.w).replace('.',','))+' kg':''}${e.w!=null&&e.c!=null?' · ':''}${e.c!=null?esc(String(e.c).replace('.',','))+' cm':''}</div><button class="x" data-delpg="${esc(e.id)}" aria-label="Borrar medida">✕</button></div>`).join(''):'<p class="note" style="margin-top:10px">Aún no hay medidas. Empieza hoy: 60,1 kg.</p>')}
+/* ---------- food ---------- */
+function renderFood(){
+ const M=FOOD.meals||{};const names={desayuno:'Desayuno',almuerzo:'Almuerzo (patio)',comida:'Comida',merienda:'Merienda post-gym',cena:'Cena'};
+ $('#foodBox').innerHTML=`<h2 class="px">Guía de comidas</h2><ul class="plain" style="margin-bottom:10px">${(FOOD.principles||[]).map(p=>`<li>${esc(p)}</li>`).join('')}</ul>${Object.keys(names).filter(k=>M[k]).map(k=>`<div class="meal"><div class="h">${names[k]}<span>${esc(M[k].time||'')}</span></div><div>${esc(M[k].idea||'')}</div>${(M[k].examples||[]).length?`<ul class="plain note">${M[k].examples.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`).join('')}<h3 class="px sub">Proteína fácil</h3><p style="margin:0">${esc((FOOD.proteinSources||[]).join(', '))}</p><h3 class="px sub">Fines de semana</h3><ul class="plain">${(FOOD.weekend||[]).map(p=>`<li>${esc(p)}</li>`).join('')}</ul>${FOOD.hydration?`<h3 class="px sub">Agua</h3><p style="margin:0">${esc(FOOD.hydration)}</p>`:''}${FOOD.sleep?`<h3 class="px sub">Sueño</h3><p style="margin:0">${esc(FOOD.sleep)}</p>`:''}`}
+const okUrl=u=>/^https:\/\/claude\.ai\/[^\s"'<>]+$/.test(u||'');
+function renderMGo(){
+ const u=S.opts.maestro;
+ $('#mGo').innerHTML=okUrl(u)?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">Hablar con el Maestro</a><p class="note" style="margin:8px 0 0;text-align:center">Se abre tu conversación en Claude.</p>`:`<p style="margin:0">Aún no has puesto el enlace de tu conversación con el Maestro. Ve a <b>Ajustes → Maestro</b> y pégalo.</p><div class="row" style="margin-top:10px"><button class="btn ghost" id="goSet" type="button">Ir a Ajustes</button></div>`}
+function renderChat(){
+ const c=$('#chat');c.innerHTML='';
+ if(!S.chat.length){const b=document.createElement('div');b.className='bub ai';b.textContent='¡Saludos, Miguel! Soy el maestro del gremio. Cuéntame qué has comido hoy, cómo fue el entreno o pregúntame lo que quieras sobre gym, comida o descanso.';c.appendChild(b)}
+ for(const m of S.chat){const b=document.createElement('div');b.className='bub '+(m.role==='user'?'me':'ai');if(m.img){const im=document.createElement('img');im.src=m.img;im.alt='Foto enviada';b.appendChild(im)}b.appendChild(document.createTextNode(m.text));c.appendChild(b)}
+ c.scrollTop=c.scrollHeight}
+const COACH=`Eres "el maestro del gremio", entrenador personal y nutricionista de Miguel dentro de su app de rutina con estética de RPG de fantasía. Hablas en español de España, cercano, con algún toque de fantasía (gremio, misiones, guerrero) pero sin pasarte: lo importante es el consejo, con base científica.
+Sobre Miguel: 16 años (cumple 17 en enero), 60,1 kg, ~1,76 m, delgado. Objetivo: verse más definido y ganar un poco de músculo (no volumen grande). Prioridad: abdomen y pecho. Entrena fuerza lunes a jueves ~16:45 (viernes opcional). Vuelve tras ~1 mes parado. Come: desayuno 7:15, almuerzo en el patio, comida 15:30 (viernes 13:30), merienda 18:15, cena 20:30. Duerme objetivo 23:15. Cuidado de piel por acné adolescente (limpiador Casmara AZ+B3, Peroxiben 2,5 %, protector solar).
+Reglas que SIEMPRE cumples:
+- Está creciendo y es delgado: nunca propongas déficit calórico, dietas, saltarse comidas ni contar calorías. Valora las comidas por calidad: proteína, verdura/fruta, hidratos, frituras/procesados.
+- Nunca uses el ejercicio como castigo por comer algo. Una comida fuera no estropea nada; propón mejoras para la próxima vez.
+- Si menciona dolor, mareos, lesiones, comer muy poco, vomitar o sentirse mal con su cuerpo o su comida, sé amable, no des pautas de dieta y anímale a hablarlo con su familia o su médico.
+- No recomiendes suplementos: a su edad no los necesita; si pregunta, que lo hable con su médico.
+- Respuestas cortas para móvil: 3–8 líneas, sin tablas. Termina, cuando encaje, con una frase motivadora de estilo RPG.`;
+let sample=null,busy=false,pendingImg=null;
+async function sendChat(ev){
+ ev.preventDefault();if(busy||!sample)return;
+ const txt=$('#chatIn').value.trim();if(!txt&&!pendingImg)return;
+ const img=pendingImg;pendingImg=null;$('#imgName').textContent='';$('#chatImg').value='';
+ const userText=txt||'Mira lo que he comido.';
+ const msg={role:'user',text:userText};
+ if(img){try{msg.img=await thumb(img)}catch(e){}}
+ S.chat.push(msg);$('#chatIn').value='';renderChat();
+ const ai={role:'assistant',text:'…'};S.chat.push(ai);renderChat();busy=true;
+ const today=buildDay(new Date()).map(x=>x.time+' '+x.title).join('; ');
+ const hist=S.chat.slice(-12,-1).map(m=>({role:m.role,content:m.text}));
+ const conv=[{role:'user',content:COACH+'\n\nHoy es '+DOWL[new Date().getDay()]+' '+iso(new Date())+'. Rutina de hoy: '+today+'\n\nConversación (responde al último mensaje de Miguel):'},{role:'assistant',content:'Entendido, maestro listo.'},...hist];
+ if(conv[conv.length-1].role!=='user')conv.push({role:'user',content:userText});
+ try{
+  const opts={cache:false,onText:({text})=>{ai.text=text;const b=$('#chat').lastElementChild;if(b)b.textContent=text;$('#chat').scrollTop=1e9}};
+  if(img)opts.images=[img];
+  const r=await sample(conv,opts);ai.text=r.text||ai.text}
+ catch(e){ai.text=e&&e.code==='rate_limited'?'El maestro necesita un respiro. Prueba en un minuto.':'No he podido contestar ahora. Inténtalo otra vez.'}
+ busy=false;save();renderChat()}
+function thumb(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,240/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=im.width*s;cv.height=im.height*s;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL('image/jpeg',.6))};im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(file)})}
+
+/* ---------- calendar export ---------- */
+const VTZ='BEGIN:VTIMEZONE\r\nTZID:Europe/Madrid\r\nBEGIN:DAYLIGHT\r\nTZOFFSETFROM:+0100\r\nTZOFFSETTO:+0200\r\nTZNAME:CEST\r\nDTSTART:19700329T020000\r\nRRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU\r\nEND:DAYLIGHT\r\nBEGIN:STANDARD\r\nTZOFFSETFROM:+0200\r\nTZOFFSETTO:+0100\r\nTZNAME:CET\r\nDTSTART:19701025T030000\r\nRRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU\r\nEND:STANDARD\r\nEND:VTIMEZONE\r\n';
+const icsEsc=s=>String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+const fold=l=>{const out=[];let s=l;while(s.length>72){out.push(s.slice(0,72));s=' '+s.slice(72)}out.push(s);return out.join('\r\n')};
+const stamp=()=>new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+function dt(d,t){return iso(d).replace(/-/g,'')+'T'+t.replace(':','')+'00'}
+function vevent(uid,d,start,end,summary,desc,rrule,alarmMin=0,alarmText){
+ const L=['BEGIN:VEVENT','UID:'+uid,'DTSTAMP:'+stamp(),'DTSTART;TZID=Europe/Madrid:'+dt(d,start),'DTEND;TZID=Europe/Madrid:'+dt(d,end),'SUMMARY:'+icsEsc(summary)];
+ if(desc)L.push('DESCRIPTION:'+icsEsc(desc));if(rrule)L.push('RRULE:'+rrule);
+ L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(alarmText||summary),'TRIGGER:'+(alarmMin?'-PT'+alarmMin+'M':'PT0M'),'END:VALARM','END:VEVENT');
+ return L.map(fold).join('\r\n')+'\r\n'}
+const wrap=(name,body)=>'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Disciplina de Miguel//ES\r\nCALSCALE:GREGORIAN\r\nX-WR-CALNAME:'+name+'\r\nX-WR-TIMEZONE:Europe/Madrid\r\n'+VTZ+body+'END:VCALENDAR\r\n';
+function notifyTitle(x){const tt=RPG.taskTypes?.[x.type]||{};return pick(tt.notify,x.id)||x.title}
+function routineICS(){
+ const saved=S.exams;S.exams=[];let body='';
+ const base=new Date();for(let i=0;i<7;i++){const d=addDays(base,i);const w=d.getDay();
+  for(const x of buildDay(d)){if(x.type==='examen_estudio')continue;const end=x.end||toT(Math.min(toMin(x.time)+15,1439));
+   body+=vevent('rutina-'+w+'-'+x.id.replace(/[^a-z0-9]/gi,'')+'@disciplina-miguel',d,x.time,end,x.title,x.detail,'FREQ=WEEKLY',0,notifyTitle(x))}}
+ S.exams=saved;return wrap('Disciplina',body)}
+function examsICS(){
+ let body='';const t=new Date();
+ for(const e of S.exams){const d=parseISO(e.date);if(daysBetween(t,d)<0)continue;
+  body+=vevent('ex-'+e.id+'@disciplina-miguel',d,'08:00','09:00',(e.kind==='examen'?'Examen de ':'')+e.subject,e.note||'',null,720,'Mañana: '+(e.kind==='examen'?'examen de ':'')+e.subject+'. Repasa y duerme bien.')}
+ for(let i=0;i<14;i++){const d=addDays(t,i);for(const x of buildDay(d)){if(x.type!=='examen_estudio')continue;
+  body+=vevent('est-'+iso(d)+'-'+x.time.replace(':','')+'@disciplina-miguel',d,x.time,x.end||toT(toMin(x.time)+60),'📚 '+x.title+': '+x.detail,x.detail,null,0,notifyTitle(x)+' — '+x.detail)}}
+ return wrap('Disciplina · Exámenes',body)}
+let downloads=null;
+async function giveFile(name,text){
+ const msg=$('#icsMsg');const blob=new Blob([text],{type:'text/calendar'});
+ if(downloads){try{await downloads.save({filename:name,data:blob});msg.textContent='Listo. Ahora ábrelo desde Archivos y pulsa "Añadir todo".';return}catch(e){}}
+ try{const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);
+  msg.textContent='Si te sale "Añadir todo", elige el calendario "Disciplina". Si se ha guardado como archivo, ábrelo en Archivos → Descargas.'}
+ catch(e){msg.textContent='No se pudo descargar aquí. Prueba abriendo la app en Safari.'}}
+
+/* ---------- nav & events ---------- */
+const views=['hoy','exam','gym','food','set'];
+function show(v){if(!views.includes(v))v='hoy';for(const x of views)$('#v-'+x).classList.toggle('hide',x!==v);
+ document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));
+ if(v==='hoy')renderHoy();if(v==='exam')renderExams();if(v==='gym')renderGym();if(v==='food'){renderMGo();renderFood();renderChat()}if(v==='set')renderSet();window.scrollTo(0,0)}
+function renderSet(){$('#optTan').checked=!!S.opts.tan;$('#optFri').checked=!!S.opts.fri;$('#mUrl').value=S.opts.maestro||'';if(!dbRef)$('#syncLbl').textContent='Guardado en este móvil. Haz una copia de vez en cuando por si acaso.'}
+document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){location.hash=b.dataset.v==='hoy'?'':b.dataset.v;show(b.dataset.v)}});
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)||'hoy'));
+$('#v-hoy').addEventListener('click',e=>{const d=e.target.closest('[data-done]');if(d){toggleDone(d.dataset.done);return}
+ const g=e.target.closest('[data-gogym]');if(g){gsel=+g.dataset.gogym;location.hash='gym';show('gym');return}
+ const day=e.target.closest('[data-d]');if(day){sel=parseISO(day.dataset.d);renderHoy()}});
+$('#v-gym').addEventListener('click',e=>{const g=e.target.closest('[data-g]');if(g){gsel=+g.dataset.g;renderGym();return}
+ const x=e.target.closest('[data-gx]');if(x){const gk=iso(new Date())+'#'+gsel;const gd=S.gymDone[gk]=S.gymDone[gk]||{};if(gd[x.dataset.gx])delete gd[x.dataset.gx];else gd[x.dataset.gx]=1;save();renderGym();
+  const day=GYM.days[gsel];const total=(day.exercises||[]).length+(day.abs||[]).length;if(Object.keys(gd).length===total){const tt=RPG.taskTypes?.gym||{};toast(creature(tt.creature).emoji,pick(tt.done,gk)||'¡Entreno completado!')}}});
+$('#v-gym').addEventListener('change',e=>{const i=e.target.closest('[data-kg]');if(!i)return;S.kg=S.kg||{};const v=i.value.trim();if(v)S.kg[i.dataset.kg]=v.slice(0,8);else delete S.kg[i.dataset.kg];save()});
+$('#progForm').addEventListener('submit',e=>{e.preventDefault();const d=$('#pgD').value,w=num($('#pgW').value),c=num($('#pgC').value);if(!d||(w==null&&c==null))return;
+ S.prog=S.prog||[];S.prog.push({id:'p'+Date.now().toString(36),d,w,c});save();$('#pgW').value='';$('#pgC').value='';renderProg();toast('📜','Medida guardada en tu diario, aventurero.')});
+$('#progOut').addEventListener('click',e=>{const b=e.target.closest('[data-delpg]');if(!b)return;if(b.dataset.confirm!=='1'){b.dataset.confirm='1';b.textContent='¿Borrar?';b.style.fontSize='13px';return}S.prog=S.prog.filter(x=>x.id!==b.dataset.delpg);save();renderProg()});
+$('#examList').addEventListener('click',e=>{const b=e.target.closest('[data-delex]');if(!b)return;
+ if(b.dataset.confirm!=='1'){b.dataset.confirm='1';b.textContent='¿Borrar?';b.style.fontSize='13px';setTimeout(()=>{if(b.isConnected){b.dataset.confirm='';b.textContent='✕';b.style.fontSize=''}},3000);return}
+ S.exams=S.exams.filter(x=>x.id!==b.dataset.delex);save();renderExams()});
+$('#examForm').addEventListener('submit',e=>{e.preventDefault();const s=$('#exS').value.trim(),d=$('#exD').value;if(!s||!d)return;
+ S.exams.push({id:'e'+Date.now().toString(36),subject:s,date:d,kind:$('#exK').value,note:$('#exN').value.trim()});save();e.target.reset();renderExams();
+ toast('🐉','Nuevo dragón en el mapa: '+s+'. Ya tienes sus misiones de estudio en la rutina. Recuerda reimportar el calendario de exámenes.')});
+$('#chatForm').addEventListener('submit',sendChat);
+$('#chatImg').addEventListener('change',e=>{pendingImg=e.target.files[0]||null;$('#imgName').textContent=pendingImg?'Foto lista':''});
+$('#mGo').addEventListener('click',e=>{if(e.target.closest('#goSet')){location.hash='set';show('set')}});
+$('#mSave').addEventListener('click',()=>{const v=$('#mUrl').value.trim();
+ if(!okUrl(v)){$('#mMsg').textContent='El enlace tiene que empezar por https://claude.ai/ (cópialo de la barra de direcciones de Safari).';return}
+ S.opts.maestro=v.slice(0,300);save();$('#mMsg').textContent='Guardado. Ya puedes hablar con el Maestro desde su pestaña.';toast('🧙','El Maestro del gremio ya sabe dónde encontrarte.')});
+$('#mDel').addEventListener('click',()=>{delete S.opts.maestro;save();$('#mUrl').value='';$('#mMsg').textContent='Enlace quitado.'});
+$('#optTan').addEventListener('change',e=>{S.opts.tan=e.target.checked;save()});
+$('#optFri').addEventListener('change',e=>{S.opts.fri=e.target.checked;save()});
+$('#icsRoutine').addEventListener('click',()=>giveFile('disciplina-rutina.ics',routineICS()));
+$('#icsExams').addEventListener('click',()=>giveFile('disciplina-examenes.ics',examsICS()));
+$('#copyBk').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));toast('📜','Copia copiada. Guárdala en Notas por si acaso.')}catch(e){$('#bkArea').classList.remove('hide');$('#bkArea').value=JSON.stringify(S)}});
+$('#pasteBk').addEventListener('click',()=>{const a=$('#bkArea');if(a.classList.contains('hide')){a.classList.remove('hide');a.value='';a.focus();return}
+ try{const n=JSON.parse(a.value);if(!n||!n.v||!Array.isArray(n.exams))throw 0;S=n;S.opts=S.opts||{};S.done=S.done||{};S.gymDone=S.gymDone||{};S.chat=S.chat||[];save();toast('📜','Copia restaurada.');a.classList.add('hide');show('hoy')}catch(e){toast('⚠️','Esa copia no es válida.')}});
+
+show(location.hash.slice(1)||'hoy');
+setInterval(()=>{if(!$('#v-hoy').classList.contains('hide'))renderHoy()},60000);
+
+/* ---------- Claude capabilities (only inside Claude; on GitHub they simply don't exist) ---------- */
+const hasClaude=()=>typeof window.claude!=='undefined'&&window.claude&&typeof window.claude.use==='function';
+(async()=>{if(!hasClaude())return;try{sample=await claude.use('sample')}catch(e){sample=null}
+ if(sample)$('#inApp').classList.remove('hide')})();
+(async()=>{if(!hasClaude())return;try{downloads=await claude.use('downloads')}catch(e){}})();
+(async()=>{if(!hasClaude())return;try{const db=await claude.use('db');const user=await claude.use('user');if(!db||!user)return;const id=await user.id();if(!id)return;
+ const ref=db.doc('data/users/'+id+'/state');const snap=await ref.get();
+ if(snap.exists){const r=snap.data();if(r&&r.v&&(r.updated||0)>(S.updated||0)){S=JSON.parse(JSON.stringify(r));S.opts=S.opts||{};try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}show(location.hash.slice(1)||'hoy')}}
+ dbRef=ref;$('#syncLbl').textContent='Guardado en tu cuenta de Claude.';if(!snap.exists||(snap.data()?.updated||0)<(S.updated||0))writeDb()}catch(e){}})();
+}
+</script>
+</body>
+</html>
